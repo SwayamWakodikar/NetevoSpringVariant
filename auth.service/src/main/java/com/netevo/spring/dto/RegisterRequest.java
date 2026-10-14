@@ -1,20 +1,21 @@
 package com.netevo.spring.dto;
 
-import org.jspecify.annotations.NonNull;
+import jakarta.validation.constraints.NotBlank;
+//import org.jspecify.annotations.NonNull;
 
 public class RegisterRequest {
-    @NonNull
+    @NotBlank
     private String email;
-    @NonNull
+    @NotBlank
     private String username;
-    @NonNull
+    @NotBlank
     private String password;
 
     public String getEmail() {
         return email;
     }
 
-    public void setEmail(@NonNull String email) {
+    public void setEmail(@NotBlank String email) {
         this.email = email;
     }
 
@@ -22,7 +23,7 @@ public class RegisterRequest {
         return password;
     }
 
-    public void setPassword(@NonNull String password) {
+    public void setPassword(@NotBlank String password) {
         this.password = password;
     }
 
@@ -30,7 +31,7 @@ public class RegisterRequest {
         return username;
     }
 
-    public void setUsername(@NonNull String username) {
+    public void setUsername(@NotBlank String username) {
         this.username = username;
     }
 }
