@@ -4,7 +4,7 @@ import org.jspecify.annotations.NonNull;
 
 public class LoginRequest {
     @NonNull
-    private String Identity;//could be email or username;
+    private String identity;//could be email or username;
     @NonNull
     private String password;
 
@@ -13,11 +13,11 @@ public class LoginRequest {
     }
 
     public @NonNull String getIdentity() {
-        return Identity;
+        return identity;
     }
 
     public void setIdentity(@NonNull String identity) {
-        Identity = identity;
+        this.identity = identity;
     }
 
     public @NonNull String getPassword() {
