@@ -15,6 +15,8 @@ public class User {
     //email
     @Column(nullable = false,unique = true)
     private String email;
+    @Column(nullable = false,unique = true)
+    private String username;
     //timestap
     @Column(name="created-at")
     private OffsetDateTime createdAt;
