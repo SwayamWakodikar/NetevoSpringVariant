@@ -3,15 +3,22 @@ package com.netevo.spring.dto;
 import jakarta.validation.constraints.NotBlank;
 
 public class RegisterResponse {
-    String response;
-    public RegisterResponse(String response){
-        this.response=response;
+
+    private String token;
+
+    public RegisterResponse() {
     }
-    @NotBlank
-    private String email;
 
-    @NotBlank
-    private String username;
+    public RegisterResponse(String token) {
+        this.token = token;
+    }
 
+    public String getToken() {
+        return token;
+    }
 
+    public void setToken(String token) {
+        this.token = token;
+    }
 }
+

@@ -1,8 +1,9 @@
 package com.netevo.spring.controller;
 
 import com.netevo.spring.dto.RegisterRequest;
+import com.netevo.spring.dto.RegisterResponse;
 import com.netevo.spring.service.AuthService;
-import org.springframework.stereotype.Component;
+//import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -15,14 +16,14 @@ public class AuthController {
     }
     //main fucntion starts
     private final AuthService authService;
+//    private final RegisterResponse registerResponse;
     //Controller injection of authorise ice in controller
     AuthController(AuthService authService){
         this.authService=authService;
     }
     @PostMapping("/register")
-    public String register(@RequestBody RegisterRequest request){
-
-        return "";
+    public RegisterResponse register(@RequestBody RegisterRequest request){
+        return authService.register(request);
     }
 
 }

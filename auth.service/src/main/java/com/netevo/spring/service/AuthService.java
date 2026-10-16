@@ -2,6 +2,7 @@ package com.netevo.spring.service;
 
 import com.netevo.spring.dto.RegisterRequest;
 import com.netevo.spring.dto.RegisterResponse;
+import com.netevo.spring.entity.User;
 import com.netevo.spring.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -10,7 +11,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
-@Component
+//@Component
 @Service
 public class AuthService {
     private String email;
@@ -18,23 +19,40 @@ public class AuthService {
     private String password;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder){
+    private final JwtService jwtService;
+    AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService){
         this.userRepository=userRepository;
         this.passwordEncoder=passwordEncoder;
+        this.jwtService=jwtService;
     }
     boolean checkEmail(String email){
         return userRepository.existsByEmail(email);
     }
+    boolean checkUsername(String username){
+        return userRepository.existsByUsername(username);
+    }
 
-//    //The Data type is Register Response because, this register fucntion has to return Register Repsonse to the frontend
 
-    RegisterResponse register(@RequestBody RegisterRequest registerRequest){
-        if(checkEmail(registerRequest.getEmail())){
+    //    //The Data type is Register Response because, this register fucntion has to return Register Repsonse to the frontend
+
+    public RegisterResponse register(RegisterRequest registerRequest){
+//        try {
+//
+//        }
+        if(checkEmail(registerRequest.getEmail())||checkUsername(registerRequest.getUsername())){
             return new RegisterResponse("Email Duplicate found");
         }
-        registerRequest.setEmail(email);
-//        String hashedPassword=passwordEnco;
-        return new RegisterResponse("");
+
+        String hashedpass=passwordEncoder.encode(registerRequest.getPassword());
+        User user=new User();
+        user.setEmail(registerRequest.getEmail());
+        user.setUsername(registerRequest.getUsername());
+        user.setPassword(hashedpass);
+        userRepository.save(user);
+
+        //jwt token
+        String jwttoken=jwtService.generateToken(registerRequest.getUsername());
+        return new RegisterResponse(jwttoken);
 
     }
 
