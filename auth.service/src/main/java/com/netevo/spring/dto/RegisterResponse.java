@@ -3,17 +3,15 @@ package com.netevo.spring.dto;
 import jakarta.validation.constraints.NotBlank;
 
 public class RegisterResponse {
-    @NotBlank
-    private String identityResponse;
-
-    @NotBlank
-    private String hashedResponse;
-
-    public void setHashedResponse(String hashedResponse) {
-        this.hashedResponse = hashedResponse;
+    String response;
+    public RegisterResponse(String response){
+        this.response=response;
     }
+    @NotBlank
+    private String email;
 
-    public void setIdentityResponse(String identityResponse) {
-        this.identityResponse = identityResponse;
-    }
+    @NotBlank
+    private String username;
+
+
 }
