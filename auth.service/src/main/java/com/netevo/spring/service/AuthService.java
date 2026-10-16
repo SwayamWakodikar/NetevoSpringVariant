@@ -16,16 +16,18 @@ public class AuthService {
     private String email;
     private String username;
     private String password;
-    UserRepository userRepository;
-    AuthService(UserRepository userRepository){
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
+    AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder){
         this.userRepository=userRepository;
+        this.passwordEncoder=passwordEncoder;
     }
     boolean checkEmail(String email){
-        return userRepository.existsByEmai(email);
+        return userRepository.existsByEmail(email);
     }
-    @Autowired
-            private PasswordEncoder passwordEncoder=new BCryptPasswordEncoder();
-    //The Data type is Register Response because, this register fucntion has to return Register Repsonse to the frontend
+
+//    //The Data type is Register Response because, this register fucntion has to return Register Repsonse to the frontend
+
     RegisterResponse register(@RequestBody RegisterRequest registerRequest){
         if(checkEmail(registerRequest.getEmail())){
             return new RegisterResponse("Email Duplicate found");

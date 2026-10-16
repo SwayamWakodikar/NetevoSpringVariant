@@ -2,6 +2,7 @@ package com.netevo.spring.controller;
 
 import com.netevo.spring.dto.RegisterRequest;
 import com.netevo.spring.service.AuthService;
+import org.springframework.stereotype.Component;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,7 +15,7 @@ public class AuthController {
     }
     //main fucntion starts
     private final AuthService authService;
-    //Controller injection of authservice in authcontroller
+    //Controller injection of authorise ice in controller
     AuthController(AuthService authService){
         this.authService=authService;
     }

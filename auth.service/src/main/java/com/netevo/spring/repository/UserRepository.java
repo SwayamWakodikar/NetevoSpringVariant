@@ -8,6 +8,6 @@ import java.util.UUID;
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID>
 {
-        boolean existsByEmai(String email);
+        boolean existsByEmail(String email);
         boolean existsByUsername(String username);
 }
