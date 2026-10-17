@@ -1,10 +1,13 @@
 package com.netevo.spring.service;
 
+import com.netevo.spring.dto.LoginRequest;
+import com.netevo.spring.dto.LoginResponse;
 import com.netevo.spring.dto.RegisterRequest;
 import com.netevo.spring.dto.RegisterResponse;
 import com.netevo.spring.entity.User;
 import com.netevo.spring.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCrypt;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -54,6 +57,9 @@ public class AuthService {
         String jwttoken=jwtService.generateToken(registerRequest.getUsername());
         return new RegisterResponse(jwttoken);
 
+    }
+    public LoginResponse login(LoginRequest loginRequest){
+        String password= BCrypt.checkpw(loginRequest.getPassword(),user.get);
     }
 
 }
