@@ -14,6 +14,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
 
+import java.util.Optional;
+
 //@Component
 @Service
 public class AuthService {
@@ -58,8 +60,31 @@ public class AuthService {
         return new RegisterResponse(jwttoken);
 
     }
+
+    //login function
     public LoginResponse login(LoginRequest loginRequest){
-        String password= BCrypt.checkpw(loginRequest.getPassword(),user.get);
+//        User user=new User();
+//        user.
+//        boolean passVerify= BCrypt.checkpw(loginRequest.getPassword(), user.getPassword());
+        Optional<User> userOptional = userRepository.findByEmailOrUsername(
+                //json will give two rsponses one of email and one of username
+
+                //email
+                loginRequest.getIdentity(),
+
+                //username
+                loginRequest.getIdentity()
+        );
+
+        if(userOptional.isPresent()){
+            boolean passVerify= BCrypt.checkpw(loginRequest.getPassword(), userOptional.get().getPassword());
+            String jwtToken=jwtService.generateToken(userOptional.get().getUsername());
+            return new LoginResponse(jwtToken,"Bearer");
+        }
+        else{
+            return new LoginResponse("User does not exist", "No token generated");
+        }
+
     }
 
 }

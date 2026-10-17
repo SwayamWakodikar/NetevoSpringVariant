@@ -5,6 +5,12 @@ package com.netevo.spring.dto;
 public class LoginResponse {
     String token;
     String token_type;
+    public LoginResponse(String token, String token_type){
+        this.token=token;
+        this.token_type=token_type;
+    }
+    public LoginResponse(){
+    }
 
     public String getToken() {
         return token;
