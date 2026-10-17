@@ -29,7 +29,19 @@ public class JwtService {
                 .signWith(getKey())
                 .compact();
     }
+    public boolean validateToken(String token) {
+        try {
+            Jwts.parser()
+                    .verifyWith((javax.crypto.SecretKey) getKey())
+                    .build()
+                    .parseSignedClaims(token);
 
+            return true;
+        } catch (io.jsonwebtoken.JwtException |
+                 IllegalArgumentException e) {
+            return false;
+        }
+    }
     private Key getKey() {
         byte[] keyBytes= Decoders.BASE64.decode(jwtSecret);
         return Keys.hmacShaKeyFor(keyBytes);

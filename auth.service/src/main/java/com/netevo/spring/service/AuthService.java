@@ -6,22 +6,19 @@ import com.netevo.spring.dto.RegisterRequest;
 import com.netevo.spring.dto.RegisterResponse;
 import com.netevo.spring.entity.User;
 import com.netevo.spring.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+//import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCrypt;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+//import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Component;
+//import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestBody;
+//import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.Optional;
 
 //@Component
 @Service
 public class AuthService {
-    private String email;
-    private String username;
-    private String password;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
@@ -63,11 +60,12 @@ public class AuthService {
 
     //login function
     public LoginResponse login(LoginRequest loginRequest){
+
 //        User user=new User();
 //        user.
 //        boolean passVerify= BCrypt.checkpw(loginRequest.getPassword(), user.getPassword());
         Optional<User> userOptional = userRepository.findByEmailOrUsername(
-                //json will give two rsponses one of email and one of username
+                //JSON will give two rsponses one of email and one of username
 
                 //email
                 loginRequest.getIdentity(),
@@ -78,8 +76,14 @@ public class AuthService {
 
         if(userOptional.isPresent()){
             boolean passVerify= BCrypt.checkpw(loginRequest.getPassword(), userOptional.get().getPassword());
-            String jwtToken=jwtService.generateToken(userOptional.get().getUsername());
-            return new LoginResponse(jwtToken,"Bearer");
+            if(passVerify){
+                String jwtToken=jwtService.generateToken(userOptional.get().getUsername());
+                return new LoginResponse(jwtToken,"Bearer");
+            }
+            else{
+                return new LoginResponse("Wrong Password");
+            }
+
         }
         else{
             return new LoginResponse("User does not exist", "No token generated");
