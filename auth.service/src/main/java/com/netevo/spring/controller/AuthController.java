@@ -6,25 +6,29 @@ import com.netevo.spring.dto.RegisterRequest;
 import com.netevo.spring.dto.RegisterResponse;
 import com.netevo.spring.service.AuthService;
 //import org.springframework.stereotype.Component;
-import com.netevo.spring.service.JwtService;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+
     //health-Check
+
     @GetMapping("/health")
-    public String helthcheck(){
+    public String healthcheck(){
         return "In Good Condition";
     }
-    //main fucntion starts
+
+    //main function starts
+
     private final AuthService authService;
-//    private final RegisterResponse registerResponse;
-    //Controller injection of authorise ice in controller
-private final JwtService jwtService;
-    AuthController(AuthService authService, JwtService jwtService){
+
+    //private final RegisterResponse registerResponse;
+    //Controller injection of authorize ice in controller
+
+    AuthController(AuthService authService){
         this.authService=authService;
-        this.jwtService=jwtService;
+//        this.jwtService=jwtService;
     }
 
 
@@ -39,11 +43,7 @@ private final JwtService jwtService;
     }
 
     @PostMapping("/validate")
-        public LoginResponse validate(@RequestBody LoginRequest request){
-
-            return new LoginResponse("jwtService.validateToken(request.getIdentity())");
-
-        }
-
-
+    public LoginResponse validate(@RequestBody LoginRequest request){
+        return authService.validate(request);
+    }
 }

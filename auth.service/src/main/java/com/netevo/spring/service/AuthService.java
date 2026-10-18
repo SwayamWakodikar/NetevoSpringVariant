@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 //import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.Optional;
-
+//import io.jsonwebtoken.Jwts;
 //@Component
 @Service
 public class AuthService {
@@ -35,7 +35,7 @@ public class AuthService {
     }
 
 
-    //    //The Data type is Register Response because, this register fucntion has to return Register Repsonse to the frontend
+    //    //The Data type is Register Response because, this register function has to return Register Response to the frontend
 
     public RegisterResponse register(RegisterRequest registerRequest){
 //        try {
@@ -65,11 +65,11 @@ public class AuthService {
 //        user.
 //        boolean passVerify= BCrypt.checkpw(loginRequest.getPassword(), user.getPassword());
         Optional<User> userOptional = userRepository.findByEmailOrUsername(
-                //JSON will give two rsponses one of email and one of username
-
+                //JSON will give two responses one of email and one of username
+                //either
                 //email
                 loginRequest.getIdentity(),
-
+                //or
                 //username
                 loginRequest.getIdentity()
         );
@@ -83,12 +83,22 @@ public class AuthService {
             else{
                 return new LoginResponse("Wrong Password");
             }
-
         }
         else{
             return new LoginResponse("User does not exist", "No token generated");
         }
 
+    }
+
+    public LoginResponse validate(LoginRequest loginRequest){
+        if(jwtService.validateToken(loginRequest.getToken())){
+            //Sliding expiration:- generating a new token to reset the expiration time and improving security
+            return new LoginResponse(jwtService.generateToken(loginRequest.getIdentity()),"Bearer");
+        }
+        else{
+
+            return new LoginResponse("Token not Verified","Invalid");
+        }
     }
 
 }

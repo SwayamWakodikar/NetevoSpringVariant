@@ -9,6 +9,8 @@ public class LoginRequest {
     @NotBlank
     private String password;
 
+    private String token;
+
     public LoginRequest(){
 
     }
@@ -19,6 +21,14 @@ public class LoginRequest {
 
     public void setIdentity(@NotBlank String identity) {
         this.identity = identity;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
+    }
+
+    public String getToken() {
+        return token;
     }
 
     public @NotBlank String getPassword() {
