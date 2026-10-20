@@ -9,7 +9,7 @@ import javax.swing.*;
 
 @SpringBootApplication
 public class Main{
-    public static void main(String args[]){
+    static void main(){
         SpringApplication.run(Main.class);
 
     }

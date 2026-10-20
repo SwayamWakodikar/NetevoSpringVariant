@@ -6,16 +6,13 @@ import com.netevo.spring.dto.RegisterRequest;
 import com.netevo.spring.dto.RegisterResponse;
 import com.netevo.spring.entity.User;
 import com.netevo.spring.repository.UserRepository;
-//import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCrypt;
-//import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-//import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
-//import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.Optional;
-//import io.jsonwebtoken.Jwts;
+
+
 //@Component
 @Service
 public class AuthService {
@@ -38,18 +35,25 @@ public class AuthService {
     //    //The Data type is Register Response because, this register function has to return Register Response to the frontend
 
     public RegisterResponse register(RegisterRequest registerRequest){
-//        try {
-//
-//        }
         if(checkEmail(registerRequest.getEmail())||checkUsername(registerRequest.getUsername())){
             return new RegisterResponse("Email Duplicate found");
         }
 
         String hashedpass=passwordEncoder.encode(registerRequest.getPassword());
+
+        //Creating entity to communicate with DB
+        //this entity will store data as object values and userRepository will use this for operations in DB
+
         User user=new User();
+
+        //setting values;
+
         user.setEmail(registerRequest.getEmail());
         user.setUsername(registerRequest.getUsername());
         user.setPassword(hashedpass);
+
+        //saving values in DB
+
         userRepository.save(user);
 
         //jwt token
@@ -60,10 +64,6 @@ public class AuthService {
 
     //login function
     public LoginResponse login(LoginRequest loginRequest){
-
-//        User user=new User();
-//        user.
-//        boolean passVerify= BCrypt.checkpw(loginRequest.getPassword(), user.getPassword());
         Optional<User> userOptional = userRepository.findByEmailOrUsername(
                 //JSON will give two responses one of email and one of username
                 //either
