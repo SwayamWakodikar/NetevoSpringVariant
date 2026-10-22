@@ -1,6 +1,7 @@
 package com.netevo.spring.controller;
 
 //import com.netevo.spring.dto.UserRequest;
+import com.netevo.spring.dto.UserRequest;
 import com.netevo.spring.dto.UserResponse;
 import com.netevo.spring.service.UserService;
 import org.springframework.web.bind.annotation.*;
@@ -23,6 +24,10 @@ public class UserController {
     @GetMapping("/{id}")
     public UserResponse getbyId(@PathVariable("id") UUID id){
         return (userService.getId(id));
+    }
+    @PutMapping("/{id}")
+    public UserResponse updateById(@PathVariable("id") UUID id, @RequestBody UserRequest userRequest){
+        return userService.updateById(id, userRequest);
     }
 
 

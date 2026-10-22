@@ -58,6 +58,10 @@ public class User {
         return password;
     }
 
+    public UUID getId() {
+        return id;
+    }
+
     public OffsetDateTime getCreatedAt() {
         return createdAt;
     }

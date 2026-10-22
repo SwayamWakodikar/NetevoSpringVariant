@@ -89,7 +89,7 @@ public class AuthService {
         }
 
     }
-
+    //validate
     public LoginResponse validate(LoginRequest loginRequest){
         if(jwtService.validateToken(loginRequest.getToken())){
             //Sliding expiration:- generating a new token to reset the expiration time and improving security
