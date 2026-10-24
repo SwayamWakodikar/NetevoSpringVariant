@@ -1,12 +1,17 @@
 package com.netevo.spring.dto;
 
-import java.util.UUID;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 public class UserRequest {
-//    private UUID id;
-//    private String email;
-//    private String username;
+    @NotBlank(message = "Email cannot be blank")
+    @Email(message = "Invalid email format")
     private String updateEmail;
+
+
+    @NotBlank(message = "Username cannot be blank")
+    @Size(min = 3, max = 30, message = "Username must be between 3 and 30 characters")
     private String updateUsername;
 
     public void setUpdateEmail(String updateEmail) {
@@ -24,12 +29,5 @@ public class UserRequest {
     public String getUpdateUsername() {
         return updateUsername;
     }
-    //
-//    public void setId(UUID id) {
-//        this.id = id;
-//    }
-//
-//    public UUID getId() {
-//        return id;
-//    }
+
 }

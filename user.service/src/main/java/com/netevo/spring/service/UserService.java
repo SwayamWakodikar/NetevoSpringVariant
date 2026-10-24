@@ -32,14 +32,21 @@ public class UserService {
             );
         }
     }
+    //update by id
     public UserResponse updateById(UUID id, UserRequest request){
+
         Optional<User> userOptional= userRepository.findById(id);
         if (userOptional.isPresent()) {
             User user = userOptional.get();
 
             user.setEmail(request.getUpdateEmail());
             user.setUsername(request.getUpdateUsername());
+            try {
 
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+                // IO.println();
+            }
             userRepository.save(user);
 
             return new UserResponse(
@@ -54,5 +61,22 @@ public class UserService {
                     "User not found"
             );
         }
+
+    }
+    //get my profile
+    public UserResponse getMe(UUID id) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "User not found"
+                        )
+                );
+
+        return new UserResponse(
+                user.getEmail(),
+                user.getUsername(),
+                user.getId()
+        );
     }
 }
