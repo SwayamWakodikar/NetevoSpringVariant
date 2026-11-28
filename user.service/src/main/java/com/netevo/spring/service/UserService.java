@@ -39,14 +39,24 @@ public class UserService {
         if (userOptional.isPresent()) {
             User user = userOptional.get();
 
+            Optional<User> emailUser = userRepository.findByEmail(request.getUpdateEmail());
+            if (emailUser.isPresent() && !emailUser.get().getId().equals(id)) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Email already exists"
+                );
+            }
+
+            Optional<User> usernameUser = userRepository.findByUsername(request.getUpdateUsername());
+            if (usernameUser.isPresent() && !usernameUser.get().getId().equals(id)) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Username already exists"
+                );
+            }
+
             user.setEmail(request.getUpdateEmail());
             user.setUsername(request.getUpdateUsername());
-            try {
-
-            } catch (Exception e) {
-                throw new RuntimeException(e);
-                // IO.println();
-            }
             userRepository.save(user);
 
             return new UserResponse(
