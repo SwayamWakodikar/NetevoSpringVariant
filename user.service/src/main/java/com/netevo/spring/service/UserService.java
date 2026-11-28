@@ -64,8 +64,8 @@ public class UserService {
 
     }
     //get my profile
-    public UserResponse getMe(UUID id) {
-        User user = userRepository.findById(id)
+    public UserResponse getMe(String username) {
+        User user = userRepository.findByUsername(username)
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.NOT_FOUND,

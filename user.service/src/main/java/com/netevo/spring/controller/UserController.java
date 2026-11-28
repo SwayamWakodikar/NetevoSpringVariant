@@ -33,9 +33,9 @@ public class UserController {
         return userService.updateById(id, userRequest);
     }
     @GetMapping("/me")
-    public UserResponse getMe(Authentication authentication){
-        UUID id= UUID.fromString(authentication.getName());
-        return userService.getMe(id);
+    public UserResponse getMe(Authentication authentication) {
+        String username = authentication.getName();
+        return userService.getMe(username);
     }
 
 
