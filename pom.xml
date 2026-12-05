@@ -12,8 +12,8 @@
         <module>auth.service</module>
         <module>user.service</module>
         <module>notification-service</module>
-        <module>workspacee.service</module>
-        <module>workspacee.service</module>
+        <module>workspace.service</module>
+        <module>workspace.service</module>
     </modules>
 
     <properties>
