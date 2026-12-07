@@ -13,7 +13,7 @@
         <module>user.service</module>
         <module>notification-service</module>
         <module>workspace.service</module>
-        <module>workspace.service</module>
+<!--        <module>workspace.service</module>-->
     </modules>
 
     <properties>
