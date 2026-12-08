@@ -1,37 +1,29 @@
 package com.netevo.spring.dto;
 
 import jakarta.validation.constraints.NotBlank;
-import org.jspecify.annotations.NonNull;
+import jakarta.validation.constraints.Size;
 
 public class LoginRequest {
-    @NotBlank
-    private String identity;//could be email or username;
-    @NotBlank
+    @NotBlank(message = "Identity cannot be blank")
+    @Size(max = 254, message = "Identity must not exceed 254 characters")
+    private String identity; // could be email or username
+
+    @NotBlank(message = "Password cannot be blank")
+    @Size(max = 72, message = "Password must not exceed 72 characters")
     private String password;
 
-    private String token;
-
-    public LoginRequest(){
-
+    public LoginRequest() {
     }
 
-    public @NotBlank String getIdentity() {
+    public String getIdentity() {
         return identity;
     }
 
-    public void setIdentity(@NotBlank String identity) {
+    public void setIdentity(String identity) {
         this.identity = identity;
     }
 
-    public void setToken(String token) {
-        this.token = token;
-    }
-
-    public String getToken() {
-        return token;
-    }
-
-    public @NotBlank String getPassword() {
+    public String getPassword() {
         return password;
     }
 

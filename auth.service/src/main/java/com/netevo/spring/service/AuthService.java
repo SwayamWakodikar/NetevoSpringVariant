@@ -4,101 +4,137 @@ import com.netevo.spring.dto.LoginRequest;
 import com.netevo.spring.dto.LoginResponse;
 import com.netevo.spring.dto.RegisterRequest;
 import com.netevo.spring.dto.RegisterResponse;
+import com.netevo.spring.dto.ValidateRequest;
 import com.netevo.spring.entity.User;
+import com.netevo.spring.exception.DuplicateResourceException;
+import com.netevo.spring.exception.InvalidCredentialsException;
+import com.netevo.spring.exception.InvalidTokenException;
 import com.netevo.spring.repository.UserRepository;
-import org.springframework.security.crypto.bcrypt.BCrypt;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
-
+import java.time.Instant;
+import java.util.Locale;
+import java.util.UUID;
 
 //@Component
 @Service
 public class AuthService {
+    private static final String INVALID_CREDENTIALS_MESSAGE = "Invalid credentials";
+    private static final String INVALID_TOKEN_MESSAGE = "Invalid or expired token";
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
-    AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService){
-        this.userRepository=userRepository;
-        this.passwordEncoder=passwordEncoder;
-        this.jwtService=jwtService;
-    }
-    boolean checkEmail(String email){
-        return userRepository.existsByEmail(email);
-    }
-    boolean checkUsername(String username){
-        return userRepository.existsByUsername(username);
+    private final TokenRevocationService tokenRevocationService;
+
+    AuthService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            JwtService jwtService,
+            TokenRevocationService tokenRevocationService
+    ) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtService = jwtService;
+        this.tokenRevocationService = tokenRevocationService;
     }
 
+    boolean checkEmail(String email) {
+        return userRepository.existsByEmailIgnoreCase(email);
+    }
 
-    //    //The Data type is Register Response because, this register function has to return Register Response to the frontend
+    boolean checkUsername(String username) {
+        return userRepository.existsByUsernameIgnoreCase(username);
+    }
 
-    public RegisterResponse register(RegisterRequest registerRequest){
-        if(checkEmail(registerRequest.getEmail())||checkUsername(registerRequest.getUsername())){
-            return new RegisterResponse("Email Duplicate found");
+    // The Data type is Register Response because, this register function has to return Register Response to the frontend
+    public RegisterResponse register(RegisterRequest registerRequest) {
+        String normalizedEmail = normalize(registerRequest.getEmail());
+        String normalizedUsername = normalize(registerRequest.getUsername());
+
+        if (checkEmail(normalizedEmail)) {
+            throw new DuplicateResourceException("Email already exists");
+        }
+        if (checkUsername(normalizedUsername)) {
+            throw new DuplicateResourceException("Username already exists");
         }
 
-        String hashedpass=passwordEncoder.encode(registerRequest.getPassword());
+        String hashedpass = passwordEncoder.encode(registerRequest.getPassword());
 
-        //Creating entity to communicate with DB
-        //this entity will store data as object values and userRepository will use this for operations in DB
+        // Creating entity to communicate with DB
+        // this entity will store data as object values and userRepository will use this for operations in DB
+        User user = new User();
 
-        User user=new User();
-
-        //setting values;
-
-        user.setEmail(registerRequest.getEmail());
-        user.setUsername(registerRequest.getUsername());
+        // setting values
+        user.setEmail(normalizedEmail);
+        user.setUsername(normalizedUsername);
         user.setPassword(hashedpass);
 
-        //saving values in DB
+        // saving values in DB
+        User savedUser = userRepository.save(user);
 
-        userRepository.save(user);
-
-        //jwt token
-        String jwttoken=jwtService.generateToken(registerRequest.getUsername());
+        // jwt token
+        String jwttoken = jwtService.generateToken(savedUser.getId(), savedUser.getUsername());
         return new RegisterResponse(jwttoken);
-
     }
 
-    //login function
-    public LoginResponse login(LoginRequest loginRequest){
-        Optional<User> userOptional = userRepository.findByEmailOrUsername(
-                //JSON will give two responses one of email and one of username
-                //either
-                //email
-                loginRequest.getIdentity(),
-                //or
-                //username
-                loginRequest.getIdentity()
-        );
+    // login function
+    public LoginResponse login(LoginRequest loginRequest) {
+        String normalizedIdentity = normalize(loginRequest.getIdentity());
+        User user = userRepository.findByEmailIgnoreCaseOrUsernameIgnoreCase(
+                        normalizedIdentity,
+                        normalizedIdentity
+                )
+                .orElseThrow(() -> new InvalidCredentialsException(INVALID_CREDENTIALS_MESSAGE));
 
-        if(userOptional.isPresent()){
-            boolean passVerify= BCrypt.checkpw(loginRequest.getPassword(), userOptional.get().getPassword());
-            if(passVerify){
-                String jwtToken=jwtService.generateToken(userOptional.get().getUsername());
-                return new LoginResponse(jwtToken,"Bearer");
+        if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
+            throw new InvalidCredentialsException(INVALID_CREDENTIALS_MESSAGE);
+        }
+
+        String jwtToken = jwtService.generateToken(user.getId(), user.getUsername());
+        return new LoginResponse(jwtToken, "Bearer");
+    }
+
+    // validate
+    public LoginResponse validate(ValidateRequest validateRequest) {
+        try {
+            Claims claims = jwtService.extractClaims(validateRequest.getToken());
+            if (tokenRevocationService.isRevoked(claims.getId())) {
+                throw new InvalidTokenException(INVALID_TOKEN_MESSAGE);
             }
-            else{
-                return new LoginResponse("Wrong Password");
+            UUID userId = UUID.fromString(claims.getSubject());
+            String username = claims.get("username", String.class);
+            if (username == null || username.isBlank()) {
+                throw new InvalidTokenException(INVALID_TOKEN_MESSAGE);
             }
-        }
-        else{
-            return new LoginResponse("User does not exist", "No token generated");
-        }
 
-    }
-    //validate
-    public LoginResponse validate(LoginRequest loginRequest){
-        if(jwtService.validateToken(loginRequest.getToken())){
-            //Sliding expiration:- generating a new token to reset the expiration time and improving security
-            return new LoginResponse(jwtService.generateToken(loginRequest.getIdentity()),"Bearer");
-        }
-        else{
+            User user = userRepository.findById(userId)
+                    .orElseThrow(() -> new InvalidTokenException(INVALID_TOKEN_MESSAGE));
 
-            return new LoginResponse("Token not Verified","Invalid");
+            // Sliding expiration: generating a new token from the verified token's claims & active DB user
+            return new LoginResponse(jwtService.generateToken(user.getId(), user.getUsername()), "Bearer");
+        } catch (JwtException | IllegalArgumentException e) {
+            throw new InvalidTokenException(INVALID_TOKEN_MESSAGE);
         }
     }
 
+    public void logout(ValidateRequest validateRequest) {
+        try {
+            Claims claims = jwtService.extractClaims(validateRequest.getToken());
+            UUID.fromString(claims.getSubject());
+            Instant expiresAt = claims.getExpiration() != null
+                    ? claims.getExpiration().toInstant()
+                    : Instant.now().plusSeconds(3600);
+            tokenRevocationService.revoke(claims.getId(), expiresAt);
+        } catch (JwtException | IllegalArgumentException e) {
+            throw new InvalidTokenException(INVALID_TOKEN_MESSAGE);
+        }
+    }
+
+    private String normalize(String value) {
+        return value.trim().toLowerCase(Locale.ROOT);
+    }
 }

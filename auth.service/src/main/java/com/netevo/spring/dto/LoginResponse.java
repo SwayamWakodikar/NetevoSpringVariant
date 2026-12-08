@@ -1,24 +1,15 @@
 package com.netevo.spring.dto;
 
-//import java.security.Key;
-
 public class LoginResponse {
-    String token;
-    String token_type;
-    String response;
-    boolean valid;
-    public LoginResponse(String token, String token_type){
-        this.token=token;
-        this.token_type=token_type;
+    private String token;
+    private String token_type;
+
+    public LoginResponse() {
     }
-    public LoginResponse(){
-    }
-    public LoginResponse(String response){
-        this.response=response;
-    }
-    public LoginResponse(boolean valid, String token ){
-        this.valid=valid;
-        this.token=token;
+
+    public LoginResponse(String token, String token_type) {
+        this.token = token;
+        this.token_type = token_type;
     }
 
     public String getToken() {
@@ -36,5 +27,4 @@ public class LoginResponse {
     public void setToken_type(String token_type) {
         this.token_type = token_type;
     }
-
 }
