@@ -4,9 +4,9 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class WorkspaceApplication {
+public class UserService {
     static void main() {
-        SpringApplication.run(WorkspaceApplication.class);
+        SpringApplication.run(UserService.class);
 
     }
 }

@@ -3,6 +3,7 @@ package com.netevo.spring.entity;
 import jakarta.persistence.*;
 
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 @Entity
@@ -18,7 +19,7 @@ public class User {
     @Column(nullable = false,unique = true)
     private String username;
     //timestap
-    @Column(name="created-at")
+    @Column(name = "created_at", updatable = false)
     private OffsetDateTime createdAt;
     //pass
     @Column(nullable = false)
@@ -27,7 +28,18 @@ public class User {
     public User(){
     }
 
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) {
+            this.createdAt = OffsetDateTime.now(ZoneOffset.UTC);
+        }
+    }
+
 //Getters and Setters
+
+    public UUID getId() {
+        return id;
+    }
 
 
     public void setEmail(String email) {

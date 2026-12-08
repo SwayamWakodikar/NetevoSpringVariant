@@ -28,17 +28,21 @@ public class UserController {
     public UserResponse getbyId(@PathVariable("id") UUID id){
         return (userService.getId(id));
     }
-    @PutMapping("/{id}")
-    public UserResponse updateById(@PathVariable("id") UUID id, @Valid @RequestBody UserRequest userRequest){
-        return userService.updateById(id, userRequest);
+    @PutMapping("/me")
+    public UserResponse updateMe(Authentication authentication, @Valid @RequestBody UserRequest userRequest) {
+        return userService.updateMe(extractUserId(authentication), userRequest);
     }
+
     @GetMapping("/me")
     public UserResponse getMe(Authentication authentication) {
-        String username = authentication.getName();
-        return userService.getMe(username);
+        return userService.getMe(extractUserId(authentication));
     }
 
-
-
-
+    private UUID extractUserId(Authentication authentication) {
+        Object principal = authentication.getPrincipal();
+        if (principal instanceof UUID uuid) {
+            return uuid;
+        }
+        return UUID.fromString(authentication.getName());
+    }
 }

@@ -6,14 +6,11 @@ public class UserResponse {
     private UUID id;
     private String email;
     private String username;
-    private String response;
+
     public UserResponse(String email, String username, UUID id) {
-        this.email=email;
-        this.username=username;
-        this.id=id;
-    }
-    public UserResponse(String response){
-        this.response=response;
+        this.email = email;
+        this.username = username;
+        this.id = id;
     }
     public void setId(UUID id) {
         this.id = id;
