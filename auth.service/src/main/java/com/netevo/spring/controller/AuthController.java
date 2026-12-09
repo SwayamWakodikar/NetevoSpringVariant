@@ -7,7 +7,6 @@ import com.netevo.spring.dto.RegisterResponse;
 import com.netevo.spring.dto.ValidateRequest;
 import com.netevo.spring.service.AuthService;
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -47,11 +46,5 @@ public class AuthController {
     @PostMapping("/validate")
     public LoginResponse validate(@Valid @RequestBody ValidateRequest request){
         return authService.validate(request);
-    }
-
-    @PostMapping("/logout")
-    public ResponseEntity<Void> logout(@Valid @RequestBody ValidateRequest request) {
-        authService.logout(request);
-        return ResponseEntity.noContent().build();
     }
 }
