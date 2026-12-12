@@ -42,7 +42,7 @@ public class UserController {
         Object principal = authentication.getPrincipal();
         if (principal instanceof UUID uuid) {
             return uuid;
-        }
+            }
         return UUID.fromString(authentication.getName());
     }
 }
