@@ -39,16 +39,20 @@ public class WorkspaceService {
         );    }
 
     public List<WorkspaceResponse> listWorkspaces(UUID userId) {
-
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
     public WorkspaceResponse getWorkspace(UUID uuid, UUID id) {
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
+
     public WorkspaceResponse renameWorkspace(UUID id) {
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
     public WorkspaceResponse deleteWorkspace(UUID id) {
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
 
