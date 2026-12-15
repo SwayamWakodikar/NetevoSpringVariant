@@ -4,6 +4,7 @@ import com.netevo.spring.workspace.dto.WorkspaceRequest;
 import com.netevo.spring.workspace.dto.WorkspaceResponse;
 import com.netevo.spring.workspace.entity.Workspace;
 import com.netevo.spring.workspace.repository.WorkspaceRepository;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -38,22 +39,42 @@ public class WorkspaceService {
                 saved.getCreatedAt()
         );    }
 
+    private WorkspaceResponse toResponse(Workspace w) {
+        return new WorkspaceResponse(
+                w.getId(),
+                w.getName(),
+                w.getOwnerId(),
+                w.getCreatedAt()
+        );
+    }
+
+    private Workspace findOwnedWorkspace(UUID userId, UUID id) {
+        Workspace workspace = workspaceRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Workspace not found"));
+
+        if (!workspace.getOwnerId().equals(userId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You do not own this workspace");
+        }
+        return workspace;
+    }
+
     public List<WorkspaceResponse> listWorkspaces(UUID userId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return workspaceRepository.findByOwnerId(userId)
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public WorkspaceResponse getWorkspace(UUID uuid, UUID id) {
-        throw new UnsupportedOperationException("Not implemented yet");
+    public WorkspaceResponse getWorkspace(UUID userId, UUID id) {
+        return toResponse(findOwnedWorkspace(userId, id));
     }
+    public WorkspaceResponse renameWorkspace(@Valid WorkspaceRequest request) {
+        String rename=request.getWorkspaceName();
 
-
-    public WorkspaceResponse renameWorkspace(UUID id) {
         throw new UnsupportedOperationException("Not implemented yet");
-    }
 
+    }
     public WorkspaceResponse deleteWorkspace(UUID id) {
         throw new UnsupportedOperationException("Not implemented yet");
     }
-
-
 }

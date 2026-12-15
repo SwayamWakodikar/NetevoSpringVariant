@@ -42,19 +42,13 @@ public class WorkspaceController {
     public WorkspaceResponse renameWorkspace(Authentication authentication,
                                              @PathVariable("id") UUID id,
                                              @Valid @RequestBody WorkspaceRequest request){
-        return workspaceService.renameWorkspace(id);
+        return workspaceService.renameWorkspace(request);
     }
 
     @DeleteMapping("{id}")
     public WorkspaceResponse deleteWorkspace(@PathVariable("id") UUID id){
         return workspaceService.deleteWorkspace(id);
     }
-
-
-
-
-
-
 
 
 
