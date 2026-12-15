@@ -80,7 +80,7 @@
         <!-- JWT JSON processing -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
-            <artifactId>jjwt-jackson</artifactId>
+            <artifactId>jjwt-gson</artifactId>
             <version>0.13.0</version>
             <scope>runtime</scope>
         </dependency>
