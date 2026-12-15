@@ -74,7 +74,9 @@ public class WorkspaceService {
         throw new UnsupportedOperationException("Not implemented yet");
 
     }
-    public WorkspaceResponse deleteWorkspace(UUID id) {
-        throw new UnsupportedOperationException("Not implemented yet");
+    public void deleteWorkspace(UUID userId, UUID id) {
+        // 404 if it doesn't exist, 403 if the caller isn't the owner
+        Workspace workspace = findOwnedWorkspace(userId, id);
+        workspaceRepository.delete(workspace);
     }
 }

@@ -4,6 +4,7 @@ import com.netevo.spring.workspace.dto.WorkspaceRequest;
 import com.netevo.spring.workspace.dto.WorkspaceResponse;
 import com.netevo.spring.workspace.service.WorkspaceService;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 //utils
@@ -46,8 +47,9 @@ public class WorkspaceController {
     }
 
     @DeleteMapping("{id}")
-    public WorkspaceResponse deleteWorkspace(@PathVariable("id") UUID id){
-        return workspaceService.deleteWorkspace(id);
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteWorkspace(Authentication authentication, @PathVariable("id") UUID id){
+        workspaceService.deleteWorkspace(extractUserId(authentication), id);
     }
 
 
