@@ -24,6 +24,14 @@ public class WorkspaceMemberId implements Serializable {
         this.userId = userId;
     }
 
+    public UUID getWorkspaceId() {
+        return workspaceId;
+    }
+
+    public UUID getUserId() {
+        return userId;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
