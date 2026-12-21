@@ -2,6 +2,9 @@ package com.netevo.spring.workspace.service;
 
 import com.netevo.spring.membership.enums.WorkspaceRole;
 import com.netevo.spring.membership.service.MembershipService;
+import com.netevo.spring.project.entity.Project;
+import com.netevo.spring.project.repository.ProjectRepository;
+import com.netevo.spring.task.repository.TaskRepository;
 import com.netevo.spring.workspace.dto.WorkspaceRequest;
 import com.netevo.spring.workspace.dto.WorkspaceResponse;
 import com.netevo.spring.workspace.entity.Workspace;
@@ -20,11 +23,17 @@ import java.util.UUID;
 public class WorkspaceService {
     private final WorkspaceRepository workspaceRepository;
     private final MembershipService membershipService;
+    private final ProjectRepository projectRepository;
+    private final TaskRepository taskRepository;
 
     public WorkspaceService(WorkspaceRepository workspaceRepository,
-                            MembershipService membershipService) {
+                            MembershipService membershipService,
+                            ProjectRepository projectRepository,
+                            TaskRepository taskRepository) {
         this.workspaceRepository = workspaceRepository;
         this.membershipService = membershipService;
+        this.projectRepository = projectRepository;
+        this.taskRepository = taskRepository;
     }
 
     @Transactional
@@ -86,7 +95,12 @@ public class WorkspaceService {
     public void deleteWorkspace(UUID userId, UUID id) {
         // 404 if it doesn't exist, 403 if the caller isn't an OWNER
         membershipService.requireRole(id, userId, WorkspaceRole.OWNER);
-        // Delete membership rows first to satisfy the foreign key from workspace_members to workspaces.
+        // Delete in FK-safe order: tasks -> projects -> members -> workspace.
+        List<Project> projects = projectRepository.findByWorkspaceId(id);
+        for (Project project : projects) {
+            taskRepository.deleteByProjectId(project.getId());
+        }
+        projectRepository.deleteAll(projects);
         membershipService.deleteAllMembers(id);
         workspaceRepository.deleteById(id);
     }
