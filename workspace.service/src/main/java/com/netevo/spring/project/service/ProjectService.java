@@ -6,6 +6,7 @@ import com.netevo.spring.project.dto.ProjectRequest;
 import com.netevo.spring.project.dto.ProjectResponse;
 import com.netevo.spring.project.entity.Project;
 import com.netevo.spring.project.repository.ProjectRepository;
+import com.netevo.spring.task.repository.TaskRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,11 +21,14 @@ public class ProjectService {
 
     private final ProjectRepository projectRepository;
     private final MembershipService membershipService;
+    private final TaskRepository taskRepository;
 
     public ProjectService(ProjectRepository projectRepository,
-                          MembershipService membershipService) {
+                          MembershipService membershipService,
+                          TaskRepository taskRepository) {
         this.projectRepository = projectRepository;
         this.membershipService = membershipService;
+        this.taskRepository = taskRepository;
     }
 
     @Transactional
@@ -79,7 +83,7 @@ public class ProjectService {
     public void deleteProject(UUID userId, UUID workspaceId, UUID projectId) {
         membershipService.requireRole(workspaceId, userId, WorkspaceRole.OWNER, WorkspaceRole.ADMIN);
         Project project = findProjectOrThrow(projectId, workspaceId);
-        // TODO: Delete tasks belonging to this project before deleting the project row.
+        taskRepository.deleteByProjectId(project.getId());
         projectRepository.delete(project);
     }
 

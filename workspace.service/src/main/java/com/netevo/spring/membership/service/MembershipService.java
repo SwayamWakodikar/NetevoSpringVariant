@@ -146,6 +146,10 @@ public class MembershipService {
         workspaceMemberRepository.deleteByIdWorkspaceId(workspaceId);
     }
 
+    public boolean isMember(UUID workspaceId, UUID userId) {
+        return workspaceMemberRepository.existsById(new WorkspaceMemberId(workspaceId, userId));
+    }
+
     private MemberResponse toResponse(WorkspaceMember member) {
         return new MemberResponse(
                 member.getId().getWorkspaceId(),
