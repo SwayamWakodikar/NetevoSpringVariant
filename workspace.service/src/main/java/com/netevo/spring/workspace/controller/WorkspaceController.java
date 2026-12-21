@@ -25,7 +25,7 @@ public class WorkspaceController {
 
     //workspaceResponse return type because the frontend will need response, and workspaceRequest because the @RequestBody deserializes the JSON
     @PostMapping
-    public WorkspaceResponse createWorkspace(Authentication authentication, @RequestBody WorkspaceRequest request){
+    public WorkspaceResponse createWorkspace(Authentication authentication, @Valid @RequestBody WorkspaceRequest request){
         return workspaceService.createWorkspace(extractUserId(authentication),request);
     }
     @GetMapping
@@ -43,7 +43,7 @@ public class WorkspaceController {
     public WorkspaceResponse renameWorkspace(Authentication authentication,
                                              @PathVariable("id") UUID id,
                                              @Valid @RequestBody WorkspaceRequest request){
-        return workspaceService.renameWorkspace(request);
+        return workspaceService.renameWorkspace(extractUserId(authentication), id, request);
     }
 
     @DeleteMapping("{id}")

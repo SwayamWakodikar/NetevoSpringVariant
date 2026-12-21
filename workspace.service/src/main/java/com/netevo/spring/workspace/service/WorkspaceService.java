@@ -6,7 +6,6 @@ import com.netevo.spring.workspace.dto.WorkspaceRequest;
 import com.netevo.spring.workspace.dto.WorkspaceResponse;
 import com.netevo.spring.workspace.entity.Workspace;
 import com.netevo.spring.workspace.repository.WorkspaceRepository;
-import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,11 +66,21 @@ public class WorkspaceService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Workspace not found"));
         return toResponse(workspace);
     }
-    public WorkspaceResponse renameWorkspace(@Valid WorkspaceRequest request) {
-        String rename=request.getWorkspaceName();
-
-        throw new UnsupportedOperationException("Not implemented yet");
-
+    @Transactional
+    public WorkspaceResponse renameWorkspace(UUID userId, UUID id, WorkspaceRequest request) {
+        membershipService.requireRole(id, userId, WorkspaceRole.OWNER, WorkspaceRole.ADMIN);
+        Workspace workspace = workspaceRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Workspace not found"));
+        String newName = request.getWorkspaceName().trim();
+        if (newName.equals(workspace.getName())) {
+            return toResponse(workspace);
+        }
+        if (workspaceRepository.existsByOwnerIdAndName(workspace.getOwnerId(), newName)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Workspace name already exists");
+        }
+        workspace.setName(newName);
+        Workspace saved = workspaceRepository.save(workspace);
+        return toResponse(saved);
     }
     @Transactional
     public void deleteWorkspace(UUID userId, UUID id) {
