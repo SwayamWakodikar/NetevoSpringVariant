@@ -40,6 +40,7 @@ flowchart LR
         Auth["auth.service\nPort 8081"]
         User["user.service\nPort 8082"]
         Workspace["workspace.service\nPort 8083"]
+        Collab["collab.service\nPort 8084"]
         Notif["notification-service\n(Scaffolded)"]
     end
 
@@ -48,10 +49,12 @@ flowchart LR
     Client -->|"/api/auth/*"| Auth
     Client -->|"/api/user/* (Bearer JWT)"| User
     Client -->|"/api/workspace/* (Bearer JWT)"| Workspace
+    Client -->|"WebSocket"| Collab
 
     Auth --> DB
     User --> DB
     Workspace --> DB
+    Collab --> DB
 ```
 
 ### Module Matrix
@@ -60,13 +63,14 @@ flowchart LR
 | :--- | :---: | :--- | :--- | :--- |
 | **`auth.service`** | `8081` | User registration, login, BCrypt hashing, JWT issuance & sliding validation | Active | [`Main.java`](auth.service/src/main/java/com/netevo/spring/Main.java) |
 | **`user.service`** | `8082` | Authenticated user profile retrieval & updates | Active | [`Main.java`](user.service/src/main/java/com/netevo/spring/Main.java) |
-| **`workspace.service`** | `8083` | Workspace CRUD, ownership checks, membership & project domain models | Active (Core CRUD) | [`Main.java`](workspace.service/src/main/java/com/netevo/spring/Main.java) |
+| **`workspace.service`** | `8083` | Workspace CRUD, ownership checks, membership, project & task domain models | Active (Core CRUD) | [`Main.java`](workspace.service/src/main/java/com/netevo/spring/Main.java) |
+| **`collab.service`** | `8084` | Real-time collaboration & WebSocket support | In Progress | [`Main.java`](collab.service/src/main/java/com/netevo/spring/Main.java) |
 | **`notification-service`** | — | Asynchronous / user notifications | Scaffolded | [`Main.java`](notification-service/src/main/java/com/netevo/spring/Main.java) |
 
 > **Development Status Notes:**
 > - In `workspace.service`, workspace creation, listing, lookup, and deletion are implemented; `PUT /api/workspace/{id}` (rename) and the `membership` / `project` submodules (`membershipController`, `MembershipService`, `project` entity) are scaffolded for upcoming iterations.
 > - In `auth.service`, `RateLimitingFilter` and `TokenRevocationService` are stubbed placeholders ready for implementation.
-> - `infrastructure/Docker/docker-compose.yaml` and `user.service/Dockerfile` are currently placeholders; `auth.service/Dockerfile` provides a full multi-stage build.
+> - `auth.service`, `user.service`, `workspace.service`, and `collab.service` all include multi-stage Dockerfiles built from the repository root. `collab.service/pom.xml` still needs `spring-boot-maven-plugin` (`repackage`) added to produce an executable fat JAR, and `infrastructure/Docker/docker-compose.yaml` is currently a placeholder.
 
 ---
 
@@ -102,7 +106,7 @@ NetevoSpring/
 │       │   └── service/                     # AuthService, JwtService, TokenRevocationService (stub)
 │       └── test/java/com/netevo/spring/     # Unit tests (AuthService, JwtService, RateLimitingFilter)
 ├── user.service/                            # User profile service (:8082)
-│   ├── Dockerfile                           # Container placeholder
+│   ├── Dockerfile                           # Multi-stage Maven + Temurin 27 JRE image
 │   ├── pom.xml
 │   └── src/
 │       ├── main/java/com/netevo/spring/
@@ -114,18 +118,26 @@ NetevoSpring/
 │       │   ├── security/                    # SecurityConfig, JwtAuthenticationFilter, SecurityErrorWriter
 │       │   └── service/                     # UserService, JwtService
 │       └── test/java/com/netevo/spring/     # Unit tests (UserService, JwtAuthenticationFilter)
-├── workspace.service/                       # Workspace, membership & project service (:8083)
+├── workspace.service/                       # Workspace, membership, project & task service (:8083)
+│   ├── Dockerfile                           # Multi-stage Maven + Temurin 27 JRE image
 │   ├── pom.xml
 │   └── src/
 │       ├── main/java/com/netevo/spring/
 │       │   ├── workspace/                   # Workspace controller, service, repository, entity, DTOs
 │       │   ├── membership/                  # WorkspaceMember entity, WorkspaceRole enum, DTOs & stubs
 │       │   ├── project/                     # Project JPA entity
+│       │   ├── task/                        # Task service
 │       │   ├── security/                    # SecurityConfig, JwtAuthenticationFilter, SecurityErrorWriter
 │       │   ├── service/                     # JwtService
 │       │   ├── dto/                         # ErrorResponse
 │       │   └── exception/                   # GlobalExceptionHandler
 │       └── test/java/com/netevo/spring/     # Unit tests (MembershipService, JwtAuthenticationFilter)
+├── collab.service/                          # Real-time collaboration & WebSocket service (:8084)
+│   ├── Dockerfile                           # Multi-stage Maven + Temurin 27 JRE image
+│   ├── pom.xml
+│   └── src/main/java/com/netevo/spring/
+│       ├── config/                          # SecurityConfig, WebSocketConfig
+│       └── websocket/                       # EchoHandler
 ├── notification-service/                    # Notification microservice scaffold
 │   ├── pom.xml
 │   └── src/main/java/com/netevo/spring/Main.java
@@ -207,6 +219,9 @@ mvn -pl user.service spring-boot:run
 
 # Terminal 3 — Workspace Service (http://localhost:8083)
 mvn -pl workspace.service spring-boot:run
+
+# Terminal 4 — Collab Service (http://localhost:8084)
+mvn -pl collab.service spring-boot:run
 ```
 
 Alternatively, run the packaged JAR directly:
@@ -215,19 +230,39 @@ Alternatively, run the packaged JAR directly:
 java -jar auth.service/target/auth.service-1.0-SNAPSHOT.jar
 ```
 
-### 5. Run with Docker (`auth.service`)
+### 5. Run with Docker
 
-From the repository root, build and run the `auth.service` multi-stage container:
+Always run `docker build` from the **repository root** (`NetevoSpring/`), because the multi-stage Dockerfiles reference the parent `pom.xml` and the service directory relative to the root context.
+
+Build the service images:
 
 ```bash
-docker build -f auth.service/Dockerfile -t netevo-auth-service .
-docker run -p 8081:8081 \
+docker build -f auth.service/Dockerfile -t auth.service .
+docker build -f user.service/Dockerfile -t user.service .
+docker build -f workspace.service/Dockerfile -t workspace.service .
+docker build -f collab.service/Dockerfile -t collab.service .
+```
+
+> **Note:** `user.service`, `workspace.service`, and `collab.service` install the parent POM non-recursively (`mvn -B -N -f pom.xml install`) before building the target module directly (`mvn -B -f <service>/pom.xml package -DskipTests`), so Maven does not fail on sibling modules that are not copied into the build stage.
+
+Run a container (example for `auth.service` on port `8081`; repeat with `8082` for `user.service`, `8083` for `workspace.service`, or `8084` for `collab.service`):
+
+```bash
+docker run -d --name auth-service -p 8081:8081 \
   -e SPRING_DATASOURCE_URL="jdbc:postgresql://<HOST>:5432/<DATABASE>" \
   -e SPRING_DATASOURCE_USERNAME="<DB_USERNAME>" \
   -e SPRING_DATASOURCE_PASSWORD="<DB_PASSWORD>" \
   -e JWT_SECRET="<BASE64_ENCODED_256_BIT_SECRET>" \
-  netevo-auth-service
+  auth.service
 ```
+
+Check container logs:
+
+```bash
+docker logs -f auth-service
+```
+
+*(Before running `collab.service` in Docker, add `spring-boot-maven-plugin` with the `repackage` goal to `collab.service/pom.xml` so the generated JAR is executable.)*
 
 ---
 
@@ -425,5 +460,7 @@ Hibernate JPA (`spring.jpa.hibernate.ddl-auto=update`) manages the following Pos
 - [ ] Complete `membership` (`WorkspaceMember` management & RBAC with `WorkspaceRole`) and `project` endpoints in `workspace.service`
 - [ ] Implement `RateLimitingFilter` and `TokenRevocationService` in `auth.service`
 - [ ] Build out `notification-service` with Spring Boot
-- [ ] Finalize `docker-compose.yaml` and `user.service` / `workspace.service` Dockerfiles for one-command local orchestration
+- [x] Add multi-stage Dockerfiles for `user.service`, `workspace.service`, and `collab.service`
+- [ ] Add `spring-boot-maven-plugin` (`repackage`) to `collab.service/pom.xml` and expand WebSocket collaboration handlers
+- [ ] Finalize `docker-compose.yaml` for one-command local orchestration
 - [ ] Externalize secrets via `.env` / Spring profiles
