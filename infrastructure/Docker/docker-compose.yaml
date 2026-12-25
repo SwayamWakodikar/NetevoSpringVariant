@@ -1,0 +1,70 @@
+# Run from the repository root with:
+#   docker compose -f infrastructure/Docker/docker-compose.yaml up --build
+#
+# Optional: create infrastructure/Docker/.env to override SPRING_DATASOURCE_URL,
+# SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD, or JWT_SECRET.
+
+services:
+  auth-service:
+    build:
+      context: ../..
+      dockerfile: auth.service/Dockerfile
+    image: auth.service
+    container_name: auth-service
+    ports:
+      - "8081:8081"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
+    networks:
+      - netevo-network
+
+  user-service:
+    build:
+      context: ../..
+      dockerfile: user.service/Dockerfile
+    image: user.service
+    container_name: user-service
+    ports:
+      - "8082:8082"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
+    networks:
+      - netevo-network
+
+  workspace-service:
+    build:
+      context: ../..
+      dockerfile: workspace.service/Dockerfile
+    image: workspace.service
+    container_name: workspace-service
+    ports:
+      - "8083:8083"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
+    networks:
+      - netevo-network
+
+  collab-service:
+    build:
+      context: ../..
+      dockerfile: collab.service/Dockerfile
+    image: collab.service
+    container_name: collab-service
+    ports:
+      - "8084:8084"
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped
+    networks:
+      - netevo-network
+
+networks:
+  netevo-network:
+    driver: bridge
