@@ -37,8 +37,8 @@ public class TaskController {
     public List<TaskResponse> listTasks(Authentication authentication,
                                         @PathVariable("workspaceId") UUID workspaceId,
                                         @PathVariable("projectId") UUID projectId,
-                                        @RequestParam(required = false) TaskStatus status,
-                                        @RequestParam(required = false) UUID assignedTo) {
+                                        @RequestParam(name = "status", required = false) TaskStatus status,
+                                        @RequestParam(name = "assignedTo", required = false) UUID assignedTo) {
         return taskService.listTasks(extractUserId(authentication), workspaceId, projectId, status, assignedTo);
     }
 

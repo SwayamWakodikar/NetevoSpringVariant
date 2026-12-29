@@ -23,6 +23,11 @@ public class UserController {
     public String health(){
         return "Good Health";
     }
+    //get user data by username
+    @GetMapping("/by-username/{username}")
+    public UserResponse getByUsername(@PathVariable("username") String username){
+        return userService.getByUsername(username);
+    }
     //get user data by Id
     @GetMapping("/{id}")
     public UserResponse getbyId(@PathVariable("id") UUID id){

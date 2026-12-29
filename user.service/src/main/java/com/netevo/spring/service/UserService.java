@@ -19,9 +19,21 @@ public class UserService {
         this.userRepository = userRepository;
     }
 
-    // get profile
+    // get profile by id
     public UserResponse getId(UUID id) {
         return toUserResponse(findUserById(id));
+    }
+
+    // get profile by username
+    public UserResponse getByUsername(String username) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND,
+                                "User not found"
+                        )
+                );
+        return toUserResponse(user);
     }
 
     // update current user's profile
