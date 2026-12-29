@@ -1,6 +1,7 @@
 package com.netevo.spring.websocket;
 
 import org.springframework.stereotype.Component;
+import org.springframework.web.socket.BinaryMessage;
 import org.springframework.web.socket.WebSocketMessage;
 import org.springframework.web.socket.WebSocketSession;
 
@@ -38,7 +39,11 @@ public class RoomManager {
             }
             try {
                 synchronized (member) {
-                    member.sendMessage(message);
+                    if (message instanceof BinaryMessage binary) {
+                        member.sendMessage(new BinaryMessage(binary.getPayload().duplicate()));
+                    } else {
+                        member.sendMessage(message);
+                    }
                 }
             } catch (IOException e) {
                 leave(documentId, member);
