@@ -5,12 +5,12 @@ export default function AuthLayout({ children }) {
     <div className="flex flex-col min-[900px]:flex-row h-screen overflow-hidden bg-bg-primary">
       {/* Left Panel — Branding */}
       <div
-        className="flex-1 flex flex-col justify-between p-8 pb-6 min-[900px]:p-12 min-[900px]:pb-8 relative overflow-hidden animate-[fadeIn_0.6s_ease] before:content-[''] before:absolute before:-top-[120px] before:-left-[120px] before:w-[400px] before:h-[400px] before:bg-[radial-gradient(circle,rgba(88,166,255,0.1)_0%,rgba(88,166,255,0.03)_40%,transparent_70%)] before:pointer-events-none after:content-[''] after:absolute after:-bottom-[150px] after:-right-[100px] after:w-[450px] after:h-[450px] after:bg-[radial-gradient(circle,rgba(124,92,191,0.12)_0%,rgba(124,92,191,0.03)_40%,transparent_70%)] after:pointer-events-none"
+        className="flex-1 flex flex-col justify-between p-8 pb-6 min-[900px]:p-12 min-[900px]:pb-8 relative overflow-hidden animate-[fadeIn_0.6s_ease] before:content-[''] before:absolute before:-top-[120px] before:-left-[120px] before:w-[400px] before:h-[400px] before:bg-[radial-gradient(circle,rgba(59,130,246,0.12)_0%,rgba(59,130,246,0.03)_40%,transparent_70%)] before:pointer-events-none after:content-[''] after:absolute after:-bottom-[150px] after:-right-[100px] after:w-[450px] after:h-[450px] after:bg-[radial-gradient(circle,rgba(37,99,235,0.14)_0%,rgba(37,99,235,0.03)_40%,transparent_70%)] after:pointer-events-none"
         style={{
           background: `
             repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 60px),
             repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 60px),
-            linear-gradient(160deg, #0f1523 0%, #111827 30%, #0f1420 60%, #111320 100%)
+            linear-gradient(160deg, var(--color-bg-primary) 0%, var(--color-bg-secondary) 50%, var(--color-bg-primary) 100%)
           `,
         }}
       >

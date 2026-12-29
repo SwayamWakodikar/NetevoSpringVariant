@@ -114,7 +114,8 @@ public class TaskService {
         if (request.priority() != null) {
             task.setPriority(request.priority());
         }
-        if (request.status() != null) {
+        if (request.status() != null && !request.status().equals(task.getStatus())) {
+            requireAssignee(task, userId);
             task.setStatus(request.status());
         }
         if (request.dueDate() != null) {
@@ -139,6 +140,7 @@ public class TaskService {
         membershipService.requireRole(workspaceId, userId);
         verifyProjectInWorkspace(projectId, workspaceId);
         Task task = findTaskOrThrow(taskId, projectId);
+        requireAssignee(task, userId);
 
         task.setStatus(request.status());
         task.setUpdatedAt(OffsetDateTime.now(ZoneOffset.UTC));
@@ -177,6 +179,14 @@ public class TaskService {
         if (assignedTo != null && !membershipService.isMember(workspaceId, assignedTo)) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST, "Assignee must be a member of this workspace");
+        }
+    }
+
+    private void requireAssignee(Task task, UUID userId) {
+        if (task.getAssignedTo() == null || !task.getAssignedTo().equals(userId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only the assigned member can update this task's status");
         }
     }
 

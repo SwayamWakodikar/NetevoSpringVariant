@@ -87,6 +87,10 @@ export function AuthProvider({ children }) {
     setUser(null)
   }, [])
 
+  const updateUser = useCallback((updatedUser) => {
+    setUser(updatedUser)
+  }, [])
+
   const isAuthenticated = !!token && !!user
 
   return (
@@ -99,6 +103,7 @@ export function AuthProvider({ children }) {
         register,
         login,
         logout,
+        updateUser,
       }}
     >
       {children}
