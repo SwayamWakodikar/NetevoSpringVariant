@@ -17,4 +17,7 @@ WORKDIR /app
 COPY --from=build /workspace/workspace.service/target/workspace.service-1.0-SNAPSHOT.jar app.jar
 
 EXPOSE 8083
+
+USER app
+
 ENTRYPOINT ["java", "-jar", "app.jar"]
